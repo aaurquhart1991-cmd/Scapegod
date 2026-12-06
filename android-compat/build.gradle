@@ -1,0 +1,12 @@
+plugins {
+    id 'com.android.library' version '8.7.3'
+}
+android {
+    namespace 'org.scapegod.platform'
+    compileSdk 35
+    defaultConfig { minSdk 23 }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
