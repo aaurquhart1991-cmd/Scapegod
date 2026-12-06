@@ -6,14 +6,29 @@ public final class AndroidHooks {
 
     private AndroidHooks() {}
 
+    public interface Services {
+        void decodeImage(Sprite sprite, byte[] encoded);
+        String getCacheDir();
+        String getClipboard();
+        boolean isBackground();
+        void keyboard(boolean visible);
+    }
+    private static volatile Services services;
+    public static void install(Services implementation) { services = implementation; }
+
     public static boolean isAppInBackground() {
-        return false;
+        Services s = services;
+        return s != null && s.isBackground();
     }
 
-    public static void decodeImage(Sprite sprite, byte[] abyte0) {}
+    public static void decodeImage(Sprite sprite, byte[] abyte0) {
+        Services s = services;
+        if (s != null) s.decodeImage(sprite, abyte0);
+    }
 
     public static String getClipBoard() {
-        return "";
+        Services s = services;
+        return s == null ? "" : s.getClipboard();
     }
 
     public static void takeScreenshot(Game game, boolean sendMessage, String... subfolders) {}
@@ -25,7 +40,8 @@ public final class AndroidHooks {
     public static void setSoundVolume(int config) {}
 
     public static String getCacheDir() {
-        return "";
+        Services s = services;
+        return s == null ? "" : s.getCacheDir();
     }
 
     public static void playMidi(String location, int midiVolume) {}
@@ -44,9 +60,9 @@ public final class AndroidHooks {
 
     public static void resumeMidi() {}
 
-    public static void showKeyboard() {}
+    public static void showKeyboard() { Services s = services; if (s != null) s.keyboard(true); }
 
-    public static void hideKeyboard() {}
+    public static void hideKeyboard() { Services s = services; if (s != null) s.keyboard(false); }
 
     public static void drawModernMinimap(Object graphics, int[] minimapPixels, int windowWidth) {}
 
