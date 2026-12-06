@@ -16,6 +16,15 @@ final class RSImageProducer implements ImageProducer, ImageObserver {
 	public static final int[] masterScreenBuffer = new int[765 * 503];
 	public static final Object masterBufferLock = new Object();
 
+	/** Optional platform presenter; desktop rendering remains unchanged when absent. */
+	public interface RasterPresenter {
+		void blit(int[] rgb, int width, int height, int x, int y);
+	}
+	private static volatile RasterPresenter rasterPresenter;
+	public static void setRasterPresenter(RasterPresenter presenter) {
+		rasterPresenter = presenter;
+	}
+
 	public RSImageProducer(int i, int j, Component component) {
 		anInt316 = i;
 		anInt317 = j;
@@ -36,6 +45,11 @@ final class RSImageProducer implements ImageProducer, ImageObserver {
 	}
 
 	public void drawGraphics(int i, Graphics g, int k) {
+		RasterPresenter presenter = rasterPresenter;
+		if (presenter != null && ClientSettings.ANDROID) {
+			presenter.blit(anIntArray315, anInt316, anInt317, k, i);
+			return;
+		}
 		method239();
 		if (ClientSettings.RESIZABLE && !ClientSettings.ANDROID) {
 			if (!ModernLayout.inGame && k >= 0 && i >= 0 && k + anInt316 <= 765 && i + anInt317 <= 503) {
