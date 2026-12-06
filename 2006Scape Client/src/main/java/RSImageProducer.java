@@ -29,6 +29,12 @@ final class RSImageProducer implements ImageProducer, ImageObserver {
 		anInt316 = i;
 		anInt317 = j;
 		anIntArray315 = new int[i * j];
+		if (ClientSettings.ANDROID && rasterPresenter != null) {
+			aColorModel318 = null;
+			anImage320 = null;
+			initDrawingArea();
+			return;
+		}
 		aColorModel318 = new DirectColorModel(32, 0xff0000, 65280, 255);
 		anImage320 = component.createImage(this);
 		method239();
