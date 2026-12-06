@@ -12,6 +12,14 @@ public final class AndroidHooks {
         String getClipboard();
         boolean isBackground();
         void keyboard(boolean visible);
+        void playSound(byte[] buffer, int offset, int length, int level, int delay);
+        void setSoundVolume(int config);
+        void playMidi(String location, int volume);
+        void stopMidi();
+        boolean setMidiVolume(int value);
+        Object getMusicPlayer();
+        void pauseMidi();
+        void resumeMidi();
     }
     private static volatile Services services;
     public static void install(Services implementation) { services = implementation; }
@@ -35,30 +43,32 @@ public final class AndroidHooks {
 
     public static void showErrorScreen(Game game, boolean loadingError, boolean genericLoadingError, boolean rsAlreadyLoaded) {}
 
-    public static void playSound(byte[] buffer, int offset, int length, int level, int delay) {}
+    public static void playSound(byte[] buffer, int offset, int length, int level, int delay) { Services s = services; if (s != null) s.playSound(buffer, offset, length, level, delay); }
 
-    public static void setSoundVolume(int config) {}
+    public static void setSoundVolume(int config) { Services s = services; if (s != null) s.setSoundVolume(config); }
 
     public static String getCacheDir() {
         Services s = services;
         return s == null ? "" : s.getCacheDir();
     }
 
-    public static void playMidi(String location, int midiVolume) {}
+    public static void playMidi(String location, int midiVolume) { Services s = services; if (s != null) s.playMidi(location, midiVolume); }
 
-    public static void stopMidi() {}
+    public static void stopMidi() { Services s = services; if (s != null) s.stopMidi(); }
 
     public static boolean setMidiVolume(int value) {
-        return false;
+        Services s = services;
+        return s != null && s.setMidiVolume(value);
     }
 
     public static Object getMusicPlayer() {
-        return null;
+        Services s = services;
+        return s == null ? null : s.getMusicPlayer();
     }
 
-    public static void pauseMidi() {}
+    public static void pauseMidi() { Services s = services; if (s != null) s.pauseMidi(); }
 
-    public static void resumeMidi() {}
+    public static void resumeMidi() { Services s = services; if (s != null) s.resumeMidi(); }
 
     public static void showKeyboard() { Services s = services; if (s != null) s.keyboard(true); }
 
