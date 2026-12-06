@@ -469,6 +469,24 @@ public class RSApplet extends Applet implements Runnable, MouseListener, MouseWh
 
 	}
 
+	/** Fixed-layout platform input, using the original click state. */
+	public final void platformPointer(int action, int x, int y, boolean secondary) {
+		if (!ClientSettings.ANDROID) return;
+		idleTime = 0;
+		touchTargetArea = TARGET_DEFAULT;
+		mouseX = x;
+		mouseY = y;
+		if (action == 0) {
+			clickX = x;
+			clickY = y;
+			clickTime = System.currentTimeMillis();
+			clickMode1 = clickMode2 = secondary ? 2 : 1;
+		} else if (action == 1 || action == 3) {
+			clickMode2 = 0;
+			mouseWheelDown = false;
+		}
+	}
+
 	@Override
 	public final void mouseReleased(MouseEvent mouseevent) {
 		idleTime = 0;
@@ -614,9 +632,12 @@ public class RSApplet extends Applet implements Runnable, MouseListener, MouseWh
 	@Override
 	public final void keyReleased(KeyEvent keyevent) {
 		idleTime = 0;
-		int i = keyevent.getKeyCode();
-		char c = keyevent.getKeyChar();
-		switch (keyevent.getKeyCode())
+		handleKeyReleased(keyevent.getKeyCode(), keyevent.getKeyChar());
+	}
+
+	public final void handleKeyReleased(int i, char c) {
+		idleTime = 0;
+		switch (i)
 		{
 			case KeyEvent.VK_SHIFT:
 				shiftDown = false;
